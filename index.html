@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JoY Premium Notes</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen text-[#e2e2e2] flex justify-center bg-black select-none">
+
+    <div class="w-full max-w-[420px] bg-[#0c0a09] min-h-screen flex flex-col justify-between relative shadow-2xl border-x border-neutral-900">
+        
+        <div class="p-5 pb-2">
+            <div class="flex justify-between items-center mb-6">
+                <h1 id="app-title" class="text-3xl font-semibold tracking-tight text-white">Notes</h1>
+                <div class="flex gap-4 text-neutral-400">
+                    <svg class="w-6 h-6 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2z"></path></svg>
+                    <svg class="w-6 h-6 cursor-pointer" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+                </div>
+            </div>
+
+            <div id="category-bar" class="flex gap-2 overflow-x-auto pb-2 text-sm">
+                <button onclick="switchCategory('All')" id="cat-All" class="px-4 py-1.5 rounded-full bg-[#262626] text-white font-medium transition-all">All</button>
+                <button onclick="switchCategory('Call notes')" id="cat-Call-notes" class="px-4 py-1.5 rounded-full bg-[#1c1917] text-neutral-400 transition-all">Call notes</button>
+                <button onclick="switchCategory('Uncategorized')" id="cat-Uncategorized" class="px-4 py-1.5 rounded-full bg-[#1c1917] text-neutral-400 transition-all">Uncategorized</button>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto px-5 py-2">
+            <div id="notes-container" class="grid grid-cols-2 gap-3">
+                </div>
+
+            <div id="tasks-container" class="space-y-2 hidden">
+                </div>
+        </div>
+
+        <div class="bg-[#141211]/90 backdrop-blur-md border-t border-neutral-900 p-4 flex justify-around items-center text-sm">
+            <button onclick="switchTab('notes')" id="tab-notes" class="flex flex-col items-center gap-1 text-[#f59e0b] font-medium transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span>Notes</span>
+            </button>
+            <button onclick="switchTab('tasks')" id="tab-tasks" class="flex flex-col items-center gap-1 text-neutral-500 transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                <span>Tasks</span>
+            </button>
+        </div>
+
+        <button onclick="openModal()" class="absolute bottom-22 right-6 w-14 h-14 bg-[#f59e0b] text-black font-bold rounded-full flex items-center justify-center shadow-lg shadow-[#f59e0b]/20 active:scale-95 transition-transform z-30">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+        </button>
+
+        <div id="input-modal" class="absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end hidden">
+            <div class="w-full bg-[#1c1917] rounded-t-[30px] p-6 border-t border-neutral-800 animate-slide-up">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="modal-title" class="text-lg font-medium text-white">New Entry</h3>
+                    <button onclick="closeModal()" class="text-neutral-400 hover:text-white">Cancel</button>
+                </div>
+                
+                <input id="input-title" type="text" placeholder="Title" class="w-full bg-[#262626] border border-neutral-800 rounded-xl p-3 mb-3 text-white placeholder-neutral-500 focus:outline-none focus:border-[#f59e0b]">
+                
+                <textarea id="input-content" rows="4" placeholder="Write note details..." class="w-full bg-[#262626] border border-neutral-800 rounded-xl p-3 mb-4 text-white placeholder-neutral-500 focus:outline-none focus:border-[#f59e0b]"></textarea>
+                
+                <div id="modal-cat-select" class="mb-4">
+                    <label class="text-xs text-neutral-400 block mb-1">Category:</label>
+                    <select id="input-category" class="bg-[#262626] border border-neutral-800 text-sm rounded-lg p-2 text-white focus:outline-none">
+                        <option value="Uncategorized">Uncategorized</option>
+                        <option value="Call notes">Call notes</option>
+                    </select>
+                </div>
+
+                <button onclick="saveData()" class="w-full bg-[#f59e0b] text-black font-semibold p-3.5 rounded-xl active:scale-98 transition-transform">Save</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentTab = 'notes';
+        let currentCategory = 'All';
+
+        // LocalStorage Sync for persistent offline saving
+        let notesData = JSON.parse(localStorage.getItem('joy_notes_pro')) || [
+            { id: 1, title: 'Push up 7*3', content: 'Squats 10*3\n\nDaily 2 times', category: 'Uncategorized', date: 'May 19' },
+            { id: 2, title: 'Ai coding টিচার', content: 'ভেরিয়েবল ব্যবহার করে হিসাব-নিকাশ করা শিখে গেছেন—', category: 'Uncategorized', date: 'May 19' },
+            { id: 3, title: 'কোডিং', content: 'প্রিন্ট print', category: 'Uncategorized', date: 'May 19' },
+            { id: 4, title: 'Amin মামা', content: '01940538143', category: 'Call notes', date: 'May 19' }
+        ];
+
+        let tasksData = JSON.parse(localStorage.getItem('joy_tasks_pro')) || [
+            { id: 1, content: 'সম্পূর্ণ প্রফেশনাল ডিজাইন কোডিং করা', checked: false },
+            { id: 2, content: 'বন্ধুদের ফোনে অ্যাপ টেস্ট করা', checked: true }
+        ];
+
+        function syncStorage() {
+            localStorage.setItem('joy_notes_pro', JSON.stringify(notesData));
+            localStorage.setItem('joy_tasks_pro', JSON.stringify(tasksData));
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const noteBtn = document.getElementById('tab-notes');
+            const taskBtn = document.getElementById('tab-tasks');
+            const catBar = document.getElementById('category-bar');
+            
+            if (tab === 'notes') {
+                document.getElementById('app-title').innerText = 'Notes';
+                document.getElementById('notes-container').classList.remove('hidden');
+                document.getElementById('tasks-container').classList.add('hidden');
+                catBar.classList.remove('hidden');
+                noteBtn.className = "flex flex-col items-center gap-1 text-[#f59e0b] font-medium transition-all";
+                taskBtn.className = "flex flex-col items-center gap-1 text-neutral-500 transition-all";
+            } else {
+                document.getElementById('app-title').innerText = 'Tasks';
+                document.getElementById('notes-container').classList.add('hidden');
+                document.getElementById('tasks-container').classList.remove('hidden');
+                catBar.classList.add('hidden');
+                taskBtn.className = "flex flex-col items-center gap-1 text-[#f59e0b] font-medium transition-all";
+                noteBtn.className = "flex flex-col items-center gap-1 text-neutral-500 transition-all";
+            }
+            render();
+        }
+
+        function switchCategory(cat) {
+            currentCategory = cat;
+            ['All', 'Call notes', 'Uncategorized'].forEach(c => {
+                const btn = document.getElementById(`cat-${c.replace(' ', '-')}`);
+                btn.className = c === cat ? "px-4 py-1.5 rounded-full bg-[#262626] text-white font-medium transition-all" : "px-4 py-1.5 rounded-full bg-[#1c1917] text-neutral-400 transition-all";
+            });
+            render();
+        }
+
+        function openModal() {
+            document.getElementById('input-modal').classList.remove('hidden');
+            if (currentTab === 'tasks') {
+                document.getElementById('modal-title').innerText = 'Create Task';
+                document.getElementById('input-title').classList.add('hidden');
+                document.getElementById('modal-cat-select').classList.add('hidden');
+            } else {
+                document.getElementById('modal-title').innerText = 'Create Note';
+                document.getElementById('input-title').classList.remove('hidden');
+                document.getElementById('modal-cat-select').classList.remove('hidden');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('input-modal').classList.add('hidden');
+            document.getElementById('input-title').value = '';
+            document.getElementById('input-content').value = '';
+        }
+
+        function saveData() {
+            const title = document.getElementById('input-title').value.trim();
+            const content = document.getElementById('input-content').value.trim();
+            const category = document.getElementById('input-category').value;
+            
+            if (!content) return;
+
+            const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const now = new Date();
+            const formattedDate = `${months[now.getMonth()]} ${now.getDate()}`;
+
+            if (currentTab === 'notes') {
+                notesData.unshift({ id: Date.now(), title: title || 'Untitled Note', content: content, category: category, date: formattedDate });
+            } else {
+                tasksData.unshift({ id: Date.now(), content: content, checked: false });
+            }
+            
+            syncStorage();
+            closeModal();
+            render();
+        }
+
+        function deleteNote(id, e) {
+            e.stopPropagation();
+            notesData = notesData.filter(n => n.id !== id);
+            syncStorage();
+            render();
+        }
+
+        function deleteTask(id, e) {
+            e.stopPropagation();
+            tasksData = tasksData.filter(t => t.id !== id);
+            syncStorage();
+            render();
+        }
+
+        function toggleTask(id) {
+            tasksData = tasksData.map(t => t.id === id ? { ...t, checked: !t.checked } : t);
+            syncStorage();
+            render();
+        }
+
+        function render() {
+            const notesGrid = document.getElementById('notes-container');
+            const tasksList = document.getElementById('tasks-container');
+            
+            notesGrid.innerHTML = '';
+            tasksList.innerHTML = '';
+
+            if (currentTab === 'notes') {
+                const filtered = notesData.filter(n => currentCategory === 'All' || n.category === currentCategory);
+                filtered.forEach(note => {
+                    const card = document.createElement('div');
+                    card.className = "bg-[#1c1917] p-4 rounded-2xl border border-neutral-900 shadow-md flex flex-col justify-between min-h-[135px] relative";
+                    card.innerHTML = `
+                        <div>
+                            <div class="flex justify-between items-start gap-1 mb-1">
+                                <h4 class="font-semibold text-white text-sm line-clamp-1">${note.title}</h4>
+                                <button onclick="deleteNote(${note.id}, event)" class="text-neutral-600 hover:text-red-400 text-[11px] p-0.5">✕</button>
+                            </div>
+                            <p class="text-xs text-neutral-400 whitespace-pre-line line-clamp-3">${note.content}</p>
+                        </div>
+                        <span class="text-[10px] text-neutral-500 font-medium block mt-2">${note.date}</span>
+                    `;
+                    notesGrid.appendChild(card);
+                });
+            } else {
+                tasksData.forEach(task => {
+                    const row = document.createElement('div');
+                    row.className = "bg-[#1c1917] p-4 rounded-xl border border-neutral-900 flex items-center justify-between gap-3 shadow-sm";
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3 flex-1 cursor-pointer" onclick="toggleTask(${task.id})">
+                            <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${task.checked ? 'bg-[#f59e0b] border-[#f59e0b]' : 'border-neutral-600'}">
+                                ${task.checked ? '<svg class="w-3 h-3 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                            </div>
+                            <span class="text-sm ${task.checked ? 'line-through text-neutral-500' : 'text-neutral-200'}">${task.content}</span>
+                        </div>
+                        <button onclick="deleteTask(${task.id}, event)" class="text-neutral-600 hover:text-red-400 text-xs px-2">✕</button>
+                    `;
+                    tasksList.appendChild(row);
+                });
+            }
+        }
+
+        render();
+    </script>
+</body>
+</html>
